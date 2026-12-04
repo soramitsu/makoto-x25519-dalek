@@ -1,0 +1,6 @@
+/// RFC 7748 X25519 public key from a 32-byte secret.
+pub fn public_key(secret: &[u8; 32]) -> [u8; 32];
+
+/// Write the shared secret and return its contributory check. A rejected peer
+/// coordinate always leaves an all-zero output.
+pub fn agree(secret: &[u8; 32], peer: &[u8; 32], out: &mut [u8; 32]) -> bool;

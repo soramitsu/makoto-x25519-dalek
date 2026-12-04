@@ -1,0 +1,34 @@
+pub fn public_key(secret: &[u8; 32]) -> [u8; 32] {
+    let mut base = [0u8; 32];
+    base[0] = 9;
+    edwards::montgomery_mul_clamped(&secret, &base)
+}
+
+pub fn agree(secret: &[u8; 32], peer: &[u8; 32], out: &mut [u8; 32]) -> bool {
+    let shared = edwards::montgomery_mul_clamped(&secret, &peer);
+    store_shared(&shared, &mut out)
+}
+
+fn store_shared(shared: &[u8; 32], out: &mut [u8; 32]) -> bool {
+    let mut any: u8 = 0;
+    let mut i: usize = 0;
+    while i < 32
+        decreases 32 - i
+    {
+        out[i] = shared[i];
+        any |= shared[i];
+        i += 1;
+    }
+    any != 0
+}
+
+#[test]
+fn contributory_check_covers_all_bytes_and_overwrites_output() {
+    let mut output = [255u8; 32];
+    let mut secret = [0u8; 32];
+    let rejected = store_shared(&secret, &mut output);
+    assert !rejected && output == secret;
+    secret[31] = 4;
+    let accepted = store_shared(&secret, &mut output);
+    assert accepted && output == secret;
+}

@@ -1,0 +1,74 @@
+fn read_key(first: u8, out: &mut [u8; 32]) -> bool
+    uses io
+{
+    out[0] = first;
+    let mut i: usize = 1;
+    while i < 32
+        decreases 32 - i
+    {
+        out[i] = match read_byte() {
+            Some(byte) => byte,
+            None => {
+                return false;
+            }
+        };
+        i += 1;
+    }
+    true
+}
+
+fn print_key(key: &[u8; 32])
+    uses io
+{
+    let mut i: usize = 0;
+    while i < 32
+        decreases 32 - i
+    {
+        print_uint(key[i] as u64);
+        print_str(" ");
+        i += 1;
+    }
+}
+
+fn main() -> u8
+    uses io
+{
+    let mut first = read_byte();
+    let mut remaining: usize = 2048;
+    while first != None && remaining > 0
+        decreases remaining
+    {
+        let head = match first {
+            Some(byte) => byte,
+            None => {
+                return 1;
+            }
+        };
+        let mut secret = [0u8; 32];
+        let mut peer = [0u8; 32];
+        let read_secret = read_key(head, &mut secret);
+        if !read_secret {
+            return 1;
+        }
+        let start = match read_byte() {
+            Some(byte) => byte,
+            None => {
+                return 1;
+            }
+        };
+        let read_peer = read_key(start, &mut peer);
+        if !read_peer {
+            return 1;
+        }
+        let public = x25519_dalek::public_key(&secret);
+        let mut shared = [255u8; 32];
+        let contributory = x25519_dalek::agree(&secret, &peer, &mut shared);
+        print_key(&public);
+        print_key(&shared);
+        print_uint(if contributory { 1 } else { 0 });
+        println();
+        first = read_byte();
+        remaining -= 1;
+    }
+    if first == None { 0 } else { 1 }
+}

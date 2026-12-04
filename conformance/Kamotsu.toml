@@ -1,0 +1,13 @@
+[package]
+name = "exchange_vectors"
+version = "0.1.0"
+edition = "2027"
+
+[toolchain]
+makoto = "0.1.0"
+
+[dependencies]
+x25519_dalek = { path = ".." }
+
+[capabilities]
+io = true

@@ -1,0 +1,13 @@
+[package]
+name = "x25519_dalek"
+version = "0.1.0"
+edition = "2027"
+
+[toolchain]
+makoto = "0.1.0"
+
+[library]
+modules = ["x25519_dalek"]
+
+[dependencies]
+curve25519_dalek = { path = "../curve25519_dalek" }
