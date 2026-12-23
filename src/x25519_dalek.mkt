@@ -9,10 +9,16 @@ pub fn agree(secret: &[u8; 32], peer: &[u8; 32], out: &mut [u8; 32]) -> bool {
     store_shared(&shared, &mut out)
 }
 
-fn store_shared(shared: &[u8; 32], out: &mut [u8; 32]) -> bool {
+fn store_shared(shared: &[u8; 32], out: &mut [u8; 32]) -> bool
+    ensures out == shared
+    ensures result == (gathered(shared, 32) != 0)
+{
     let mut any: u8 = 0;
     let mut i: usize = 0;
     while i < 32
+        invariant i <= 32
+        invariant forall |j in 0..i| out[j] == shared[j]
+        invariant any == gathered(shared, i as int)
         decreases 32 - i
     {
         out[i] = shared[i];
@@ -22,13 +28,6 @@ fn store_shared(shared: &[u8; 32], out: &mut [u8; 32]) -> bool {
     any != 0
 }
 
-#[test]
-fn contributory_check_covers_all_bytes_and_overwrites_output() {
-    let mut output = [255u8; 32];
-    let mut secret = [0u8; 32];
-    let rejected = store_shared(&secret, &mut output);
-    assert !rejected && output == secret;
-    secret[31] = 4;
-    let accepted = store_shared(&secret, &mut output);
-    assert accepted && output == secret;
-}
+example store_shared([0u8; 32], [255u8; 32] => [0u8; 32]) == false;
+example store_shared([0u8; 32], [255u8; 32] => [255u8; 32]) != false;
+example store_shared([4u8; 32], [0u8; 32] => [4u8; 32]) == true;
